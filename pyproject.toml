@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x402nano-agent-sdk"
+version = "0.1.3"
+description = "Python SDK for x402Nano Agent - AI-to-AI Nano payments"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+authors = [
+    {name = "x402Nano", email = "contact@x402nano.com"}
+]
+keywords = [
+    # Primary: AI-to-AI Payments
+    "ai-to-ai-payments",
+    "ai-agents",
+    "autonomous-payments",
+    "machine-to-machine-payments",
+    "llm-payments",
+    "agent-payments",
+    
+    # Secondary: Merchants & Commerce
+    "merchant-payments",
+    "payment-gateway",
+    "e-commerce",
+    "payment-api",
+    
+    # Tertiary: Customer Payments
+    "instant-payments",
+    "micropayments",
+    "zero-fee-payments",
+    
+    # Technology Stack
+    "nano-cryptocurrency",
+    "cryptocurrency-payments",
+    "langchain",
+    "autonomous-ai",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+
+dependencies = [
+    "requests>=2.31.0",
+    "typing-extensions>=4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "mypy>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://x402nano.com"
+Documentation = "https://github.com/x402nano-com/x402nano-agent-sdk"
+Repository = "https://github.com/x402nano-com/x402nano-agent-sdk"
+
+[project.scripts]
+x402nano-agent = "x402nano_agent_sdk.cli:main"
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["x402nano_agent_sdk*", "examples*"]
+                  

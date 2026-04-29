@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>x402Nano Agent SDK — by Prachethan</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0b1020;
+    --border: #1a2540;
+    --nano: #209CE9;
+    --nano-dim: #0f4e77;
+    --gold: #F0A500;
+    --green: #00E5A0;
+    --red: #FF4D6D;
+    --text: #E8EDF5;
+    --muted: #5a6a85;
+    --card: #0d1628;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(32,156,233,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(32,156,233,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── GLOW ── */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+  .glow-orb.blue { width: 600px; height: 600px; background: #209CE9; top: -200px; left: -200px; }
+  .glow-orb.gold { width: 400px; height: 400px; background: #F0A500; bottom: 10%; right: -150px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--nano);
+    letter-spacing: 0.08em;
+  }
+
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border: 1px solid var(--nano);
+    color: var(--nano);
+    border-radius: 2px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-badge:hover { background: var(--nano); color: #000; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--nano);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 32px; height: 1px;
+    background: var(--nano);
+  }
+
+  h1 {
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  h1 .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(32,156,233,0.5);
+  }
+
+  h1 .accent { color: var(--nano); }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.6;
+    margin: 28px 0 48px;
+    font-weight: 400;
+  }
+
+  .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--nano);
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(32,156,233,0.4); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--nano); background: rgba(32,156,233,0.06); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    position: relative; z-index: 1;
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    max-width: 1200px;
+    margin: 0 auto 100px;
+    overflow: hidden;
+  }
+
+  .stat {
+    flex: 1;
+    padding: 32px 36px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat:last-child { border-right: none; }
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--nano);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .stat:hover::before { transform: scaleX(1); }
+
+  .stat-val {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--nano);
+    font-family: 'Space Mono', monospace;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ── SECTION ── */
+  section {
+    position: relative; z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px 100px;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--nano);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 48px;
+    line-height: 1.1;
+  }
+
+  /* ── FEATURE GRID ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .feature-card {
+    background: var(--card);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+  .feature-card:hover { background: #101828; }
+
+  .feature-icon {
+    font-size: 24px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .feature-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .feature-card .tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+  .tag.green { background: rgba(0,229,160,0.12); color: var(--green); border: 1px solid rgba(0,229,160,0.3); }
+  .tag.blue { background: rgba(32,156,233,0.12); color: var(--nano); border: 1px solid rgba(32,156,233,0.3); }
+  .tag.gold { background: rgba(240,165,0,0.12); color: var(--gold); border: 1px solid rgba(240,165,0,0.3); }
+
+  /* ── CODE SECTION ── */
+  .code-showcase {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .code-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #FF5F57; }
+  .code-dots span:nth-child(2) { background: #FEBC2E; }
+  .code-dots span:nth-child(3) { background: #28C840; }
+
+  .code-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  pre {
+    padding: 24px 20px;
+    overflow-x: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #c8d3e8;
+  }
+
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .cm { color: #546e8a; font-style: italic; }
+  .num { color: var(--gold); }
+  .cls { color: #ffcb6b; }
+  .op { color: #89ddff; }
+
+  /* ── ARCH DIAGRAM ── */
+  .arch-diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .arch-diagram::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(32,156,233,0.05) 0%, transparent 70%);
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .arch-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 28px;
+    text-align: center;
+    position: relative;
+    min-width: 130px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .arch-node:hover { border-color: var(--nano); transform: translateY(-3px); }
+  .arch-node.highlight { border-color: var(--nano); }
+
+  .arch-node .icon { font-size: 24px; margin-bottom: 8px; }
+  .arch-node .name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .arch-node .sub { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  .arch-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+    min-width: 80px;
+  }
+  .arch-arrow .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--nano);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .arch-arrow .line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--nano-dim), var(--nano), var(--nano-dim));
+    position: relative;
+  }
+  .arch-arrow .line::after {
+    content: '▶';
+    position: absolute;
+    right: -6px;
+    top: -7px;
+    font-size: 10px;
+    color: var(--nano);
+  }
+
+  /* ── API METHODS ── */
+  .methods-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .method-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .method-card:hover { border-color: var(--nano-dim); }
+
+  .method-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--nano);
+    font-weight: 700;
+    white-space: nowrap;
+    min-width: 140px;
+  }
+  .method-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── SECURITY ── */
+  .security-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .security-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px;
+  }
+  .security-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .security-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .security-card li {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .security-card li::before { content: '→'; color: var(--nano); flex-shrink: 0; }
+
+  /* ── INSTALL BLOCK ── */
+  .install-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .install-cmd {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--green);
+  }
+  .install-cmd .prompt { color: var(--muted); }
+
+  .install-text h3 { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+  .install-text p { color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+  /* ── LINKS ── */
+  .links-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .link-chip:hover { border-color: var(--nano); color: var(--nano); background: rgba(32,156,233,0.06); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  footer .copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  footer .built-by {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer .built-by span { color: var(--nano); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero-tag, h1, .hero-sub, .hero-ctas {
+    animation: fadeUp 0.6s ease forwards;
+    opacity: 0;
+  }
+  .hero-tag { animation-delay: 0.1s; }
+  h1 { animation-delay: 0.2s; }
+  .hero-sub { animation-delay: 0.35s; }
+  .hero-ctas { animation-delay: 0.5s; }
+
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    margin-right: 6px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    section { padding: 0 24px 80px; }
+    .stats-row { flex-direction: column; margin: 0 24px 80px; }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); }
+    .feature-grid { grid-template-columns: 1fr; }
+    .code-showcase { grid-template-columns: 1fr; }
+    .methods-grid { grid-template-columns: 1fr; }
+    .security-grid { grid-template-columns: 1fr; }
+    .install-block { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb blue"></div>
+<div class="glow-orb gold"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">x402Nano / Agent SDK</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#api">API</a>
+    <a href="#security">Security</a>
+    <a href="#install">Install</a>
+  </div>
+  <a href="https://pypi.org/project/x402nano-agent-sdk/" target="_blank" class="nav-badge">PyPI ↗</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Open Source · Python SDK · Nano Payments</div>
+  <h1>
+    AI-to-AI<br>
+    <span class="line2">Autonomous</span><br>
+    <span class="accent">Payments</span>
+  </h1>
+  <p class="hero-sub">
+    A professional Python SDK for building AI agents with autonomous Nano cryptocurrency payments. Self-hosted, type-safe, and production-ready.
+  </p>
+  <div class="hero-ctas">
+    <a href="https://pypi.org/project/x402nano-agent-sdk/" target="_blank" class="btn-primary">
+      <span>pip install x402nano-agent-sdk</span>
+    </a>
+    <a href="https://github.com/Prachethan7/x402Nano-Agent-SDK" target="_blank" class="btn-secondary">
+      ⭐ GitHub
+    </a>
+    <a href="https://x402nano.com/ai/sdk" target="_blank" class="btn-secondary">
+      📖 Docs
+    </a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-val">3</div>
+    <div class="stat-label">Agent Modes</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">8+</div>
+    <div class="stat-label">SDK Methods</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">~75ms</div>
+    <div class="stat-label">Avg. Overhead</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">MIT</div>
+    <div class="stat-label">License</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val"><span class="live-dot"></span>Live</div>
+    <div class="stat-label">PyPI Published</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">// 01 — capabilities</div>
+  <h2>Everything you need<br>for autonomous payments</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <h3>One-Line Setup</h3>
+      <p>Complete agent installation and configuration with a single CLI command. Docker containers auto-configured.</p>
+      <span class="tag green">ZERO CONFIG</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🤖</span>
+      <h3>AI-to-AI Payments</h3>
+      <p>Built for autonomous agent transactions. Strict mode enables fully programmatic Nano payment flows.</p>
+      <span class="tag blue">STRICT MODE</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔒</span>
+      <h3>Auto Wallet Cleanup</h3>
+      <p>Zero in-memory key exposure. Private keys cleared after every request. Stateless per-request security model.</p>
+      <span class="tag gold">SECURE</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📦</span>
+      <h3>Type-Safe SDK</h3>
+      <p>Full dataclass support with Python type hints. IDE autocomplete out of the box with AgentError exception handling.</p>
+      <span class="tag green">TYPED</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔄</span>
+      <h3>Auto-Updates</h3>
+      <p>SDK and Agent version checking on every start. Seamless update flow with a single CLI command.</p>
+      <span class="tag blue">AUTO</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌐</span>
+      <h3>Self-Hosted</h3>
+      <p>Run everything locally. You control the wallet keys. Non-custodial and fully open source.</p>
+      <span class="tag gold">OPEN SOURCE</span>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section>
+  <div class="section-label">// 02 — architecture</div>
+  <h2>How it works</h2>
+  <div class="arch-diagram">
+    <div class="arch-flow">
+      <div class="arch-node highlight">
+        <div class="icon">🧠</div>
+        <div class="name">Your AI Agent</div>
+        <div class="sub">Python SDK</div>
+      </div>
+      <div class="arch-arrow">
+        <div class="label">SSE Stream</div>
+        <div class="line"></div>
+      </div>
+      <div class="arch-node">
+        <div class="icon">⚙️</div>
+        <div class="name">x402Nano Agent</div>
+        <div class="sub">Flask / Docker</div>
+      </div>
+      <div class="arch-arrow">
+        <div class="label">RPC</div>
+        <div class="line"></div>
+      </div>
+      <div class="arch-node">
+        <div class="icon">🌿</div>
+        <div class="name">Nano Network</div>
+        <div class="sub">Blockchain</div>
+      </div>
+      <div class="arch-arrow">
+        <div class="label">Payment</div>
+        <div class="line"></div>
+      </div>
+      <div class="arch-node highlight">
+        <div class="icon">🤖</div>
+        <div class="name">Recipient Agent</div>
+        <div class="sub">Any Address</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CODE -->
+<section id="api">
+  <div class="section-label">// 03 — code examples</div>
+  <h2>Simple. Powerful. Composable.</h2>
+  <div class="code-showcase">
+    <div class="code-card">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">payment_flow.py</div>
+        <div></div>
+      </div>
+      <pre><span class="kw">from</span> x402nano_agent_sdk <span class="kw">import</span> <span class="cls">Agent</span>, <span class="cls">AgentError</span>
+
+<span class="cm"># Connect to local agent (strict mode)</span>
+agent <span class="op">=</span> <span class="cls">Agent</span>(agent_url<span class="op">=</span><span class="str">"http://localhost:7860"</span>)
+
+<span class="cm"># Check balance with auto-receive</span>
+balance <span class="op">=</span> agent.<span class="fn">check_balance</span>(
+    auto_receive_pending_blocks<span class="op">=</span><span class="kw">True</span>
+)
+<span class="fn">print</span>(<span class="str">f"Balance: {balance.balance} NANO"</span>)
+<span class="fn">print</span>(<span class="str">f"Address: {balance.address}"</span>)
+
+<span class="cm"># Create payment request (with unique offset)</span>
+req <span class="op">=</span> agent.<span class="fn">request_payment</span>(amount<span class="op">=</span><span class="str">"0.001"</span>)
+<span class="fn">print</span>(<span class="str">f"TX ID: {req.transaction_id}"</span>)
+<span class="fn">print</span>(<span class="str">f"Pay to: {req.receive_address}"</span>)
+
+<span class="cm"># Send payment using exact offset amount</span>
+result <span class="op">=</span> agent.<span class="fn">pay</span>(
+    address<span class="op">=</span>req.receive_address,
+    amount<span class="op">=</span>req.amount
+)
+<span class="fn">print</span>(<span class="str">f"✅ Hash: {result.hash}"</span>)</pre>
+    </div>
+    <div class="code-card">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">error_handling.py</div>
+        <div></div>
+      </div>
+      <pre><span class="kw">from</span> x402nano_agent_sdk <span class="kw">import</span> <span class="cls">Agent</span>, <span class="cls">AgentError</span>
+
+agent <span class="op">=</span> <span class="cls">Agent</span>(<span class="str">"http://localhost:7860"</span>)
+
+<span class="kw">try</span>:
+    result <span class="op">=</span> agent.<span class="fn">pay</span>(
+        address<span class="op">=</span><span class="str">"nano_1abc..."</span>,
+        amount<span class="op">=</span><span class="str">"0.001"</span>
+    )
+<span class="kw">except</span> <span class="cls">AgentError</span> <span class="kw">as</span> e:
+    <span class="kw">if</span> e.error_code <span class="op">==</span> <span class="str">"INSUFFICIENT_BALANCE"</span>:
+        <span class="fn">print</span>(<span class="str">"💡 Fund your wallet first!"</span>)
+    <span class="kw">elif</span> e.error_code <span class="op">==</span> <span class="str">"INVALID_ADDRESS"</span>:
+        <span class="fn">print</span>(<span class="str">"💡 Check Nano address format"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="str">f"Error: {e.error_code}"</span>)
+
+<span class="cm"># Credits management</span>
+credits <span class="op">=</span> agent.<span class="fn">get_credits_info</span>()
+<span class="fn">print</span>(<span class="str">f"Credits: {credits.credits}"</span>)
+<span class="fn">print</span>(<span class="str">f"10-pack: {credits.price_10} NANO"</span>)
+
+<span class="cm"># Top up credits</span>
+topup <span class="op">=</span> agent.<span class="fn">topup_credits</span>(amount<span class="op">=</span><span class="num">100</span>)
+<span class="fn">print</span>(<span class="str">f"New balance: {topup.new_credits_balance}"</span>)</pre>
+    </div>
+  </div>
+</section>
+
+<!-- API METHODS -->
+<section>
+  <div class="section-label">// 04 — sdk reference</div>
+  <h2>Full API Surface</h2>
+  <div class="methods-grid">
+    <div class="method-card">
+      <div class="method-name">check_balance()</div>
+      <div class="method-desc">Check wallet balance with optional auto-receive of pending blocks. Returns Balance dataclass.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">pay()</div>
+      <div class="method-desc">Send Nano payment to any address. Returns PaymentResult with transaction hash.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">request_payment()</div>
+      <div class="method-desc">Create payment request with unique offset for AI-to-AI transaction matching.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">check_payment_status()</div>
+      <div class="method-desc">Poll payment request status by transaction ID. Returns confirmed/pending/error state.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">get_credits_info()</div>
+      <div class="method-desc">Retrieve available credits and pricing for all credit packages (10–100K).</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">topup_credits()</div>
+      <div class="method-desc">Top up credits in valid tiers: 10, 50, 100, 500, 1000, 5000, 10000+</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">donate()</div>
+      <div class="method-desc">Get donation address and amount info for platform support.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-name">clear_session()</div>
+      <div class="method-desc">Clear session state and lock the wallet. Returns True on success.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="section-label">// 05 — security model</div>
+  <h2>Built secure<br>by design</h2>
+  <div class="security-grid">
+    <div class="security-card">
+      <h3>🛡️ Strict Mode Guarantees</h3>
+      <ul>
+        <li>Zero in-memory key exposure — private keys removed immediately after every request</li>
+        <li>Stateless per-request lifecycle — each API call independently initializes and cleans up</li>
+        <li>Attack surface minimization — no persistent sensitive data between requests</li>
+        <li>Session hijacking prevention — compromised sessions contain no wallet data</li>
+        <li>~50–100ms overhead — minimal performance cost for maximum security</li>
+      </ul>
+    </div>
+    <div class="security-card">
+      <h3>⚖️ Mode Comparison</h3>
+      <ul>
+        <li><strong style="color:var(--text)">Strict Mode</strong> — Automation, micropayments, AI agents, testing</li>
+        <li><strong style="color:var(--text)">Natural Mode</strong> — User-facing wallets, self-custody, large holdings</li>
+        <li><strong style="color:var(--text)">Hybrid Mode</strong> — Mixed use, interactive + programmatic control</li>
+        <li>Regular settlements to cold storage recommended for production</li>
+        <li>Choose trusted operators — similar trust model to Stripe / PayPal APIs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="install">
+  <div class="section-label">// 06 — get started</div>
+  <h2>Up and running<br>in two commands</h2>
+  <div class="install-block">
+    <div class="install-text">
+      <h3>One-line setup</h3>
+      <p>Install the SDK, clone the agent, spin up Docker containers — all automated. The agent starts on <code style="color:var(--nano);font-family:'Space Mono',monospace">localhost:7860</code>.</p>
+      <div class="links-row">
+        <a href="https://pypi.org/project/x402nano-agent-sdk/" target="_blank" class="link-chip">📦 PyPI</a>
+        <a href="https://github.com/Prachethan7/x402Nano-Agent-SDK" target="_blank" class="link-chip">🐙 GitHub</a>
+        <a href="https://x402nano.com/ai/sdk" target="_blank" class="link-chip">📖 Docs</a>
+        <a href="https://discord.gg/CcxMmMuXM6" target="_blank" class="link-chip">💬 Discord</a>
+      </div>
+    </div>
+    <div>
+      <div class="install-cmd">
+        <span class="prompt">$</span>
+        <span>pip install x402nano-agent-sdk</span>
+      </div>
+      <div class="install-cmd">
+        <span class="prompt">$</span>
+        <span>python -m x402nano_agent_sdk.cli setup</span>
+      </div>
+      <div style="margin-top:16px;font-family:'Space Mono',monospace;font-size:12px;color:var(--green);">
+        ✅ Agent running on http://localhost:7860
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="copy">© 2024 x402Nano Agent SDK · MIT License</div>
+  <div class="built-by">Built by <span>Prachethan</span> · Nano &amp; AI Communities</div>
+</footer>
+
+<script>
+  // Animate stats on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.style.opacity = '1';
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .method-card, .security-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.4s ease, background 0.2s';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
